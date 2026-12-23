@@ -1,0 +1,40 @@
+[project]
+name = "repopilot"
+version = "0.0.1"
+description = "Triage GitHub issues, reproduce bugs in a sandbox, and draft fixes for human approval."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Exact pin: retry and timeout behaviour of the SDK affects our client, so upgrades are deliberate.
+    "google-genai==3.12.0",
+    "pydantic-settings>=2.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/repopilot"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["experiments"]
+
+[tool.ruff.lint]
+# E/F: pyflakes and pycodestyle errors, I: import order, B: likely bugs, UP: modern syntax.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Live tests cost money and need a key, so they run only with `-m live`.
+addopts = "-m 'not live'"
+markers = ["live: calls a real LLM; needs GEMINI_API_KEY and costs money"]
