@@ -7,6 +7,8 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     # Exact pin: retry and timeout behaviour of the SDK affects our client, so upgrades are deliberate.
     "google-genai==3.12.0",
+    # Imported directly for its timeout and network error classes; already the SDK's HTTP library.
+    "httpx2>=2.18",
     "pydantic-settings>=2.16",
 ]
 
