@@ -1,0 +1,2 @@
+# Store text files with LF so Windows checkouts and the Linux CI runner see identical bytes.
+* text=auto eol=lf

@@ -1,0 +1,40 @@
+# RepoPilot progress
+
+Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
+
+| # | Phase | Status |
+|---|---|---|
+| **A** | **Foundation** | |
+| 0 | Project skeleton | IN PROGRESS |
+| 1 | RAG by hand | NOT STARTED |
+| 2 | Answers that can decline | NOT STARTED |
+| 3 | Same RAG in LangChain | NOT STARTED |
+| 4 | Evaluation | NOT STARTED |
+| 5 | Hybrid retrieval | NOT STARTED |
+| 6 | Confidence gating | NOT STARTED |
+| 7 | API | NOT STARTED |
+| **B** | **The agent** | |
+| 8 | First graph | NOT STARTED |
+| 9 | Move to GitHub | NOT STARTED |
+| 10 | Triage agent | NOT STARTED |
+| 11 | Reproduction | NOT STARTED |
+| 12 | Fix drafting | NOT STARTED |
+| 13 | Durable state | NOT STARTED |
+| 14 | Ops layer | NOT STARTED |
+| **C** | **Production** | |
+| 15 | Observability | NOT STARTED |
+| 16 | Caching and cost | NOT STARTED |
+| 17 | PRs with approval | NOT STARTED |
+| 18 | Injection defence | NOT STARTED |
+| 19 | Real deployment | NOT STARTED |
+| 20 | Write-up | NOT STARTED |
+
+## Decisions log
+
+| Date | Phase | Decision | Why |
+|---|---|---|---|
+| 2026-12-23 | 0 | LLM: Google Gemini, model `gemini-3.8-flash` | Owner already uses the Gemini SDK. `gemini-2.5-flash` was shut down on 2026-12-01 and its ID now silently routes to `gemini-3.5-flash-lite`, so pinning it would hide the real model. |
+| 2026-12-23 | 0 | Monthly spend limit: deferred | Early phases cost almost nothing. Revisit before Phase 4 evals or when cost first matters. |
+| 2026-12-23 | 0 | Embeddings: local `sentence-transformers` (added in Phase 1) | Free, offline indexing; accepts the ~1 GB PyTorch install. |
+| 2026-12-23 | 0 | Earlier learning scripts moved to `experiments/`, excluded from lint and tests | Keep them for reference without mixing them into RepoPilot. |
+| 2026-12-23 | 0 | Remote: github.com/Abhiraj-Agarwal/RepoPilot, push to `main` approved | CI needs the code on GitHub. |
