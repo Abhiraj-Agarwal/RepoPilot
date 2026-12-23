@@ -5,7 +5,7 @@ Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
 | # | Phase | Status |
 |---|---|---|
 | **A** | **Foundation** | |
-| 0 | Project skeleton | IN PROGRESS |
+| 0 | Project skeleton | AWAITING REVIEW |
 | 1 | RAG by hand | NOT STARTED |
 | 2 | Answers that can decline | NOT STARTED |
 | 3 | Same RAG in LangChain | NOT STARTED |
@@ -38,3 +38,5 @@ Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
 | 2026-12-23 | 0 | Embeddings: local `sentence-transformers` (added in Phase 1) | Free, offline indexing; accepts the ~1 GB PyTorch install. |
 | 2026-12-23 | 0 | Earlier learning scripts moved to `experiments/`, excluded from lint and tests | Keep them for reference without mixing them into RepoPilot. |
 | 2026-12-23 | 0 | Remote: github.com/Abhiraj-Agarwal/RepoPilot, push to `main` approved | CI needs the code on GitHub. |
+| 2026-12-23 | 0 | No `temperature` sent to Gemini | gemini-3.8-flash deprecates it and silently ignores custom values (Gemini text-generation docs). |
+| 2026-12-23 | 0 | Live test run once with `LLM_MODEL=gemini-3.6-flash`; default stays `gemini-3.8-flash` | 3.8 Flash returned 504/503 "high demand" on two runs. 3.6 Flash passed: 14 input, 22 output, 302 thinking tokens. |
