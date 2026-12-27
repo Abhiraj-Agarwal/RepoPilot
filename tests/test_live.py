@@ -1,12 +1,22 @@
 """Tests that call the real model. Run with: uv run pytest -m live -s
 
-Cost: one short request, well under one US cent.
+Cost: two requests, together well under one US cent. The RAG test also downloads the
+embedding model (about 130 MB) the first time.
 """
+
+from pathlib import Path
 
 import pytest
 
 from repopilot.config import get_settings
+from repopilot.ingest.chunking import chunk_documents
+from repopilot.ingest.loader import load_markdown
 from repopilot.llm.client import GeminiLLM, Message
+from repopilot.rag import answer
+from repopilot.retrieval.embeddings import SentenceTransformerEmbedder
+from repopilot.retrieval.index import VectorIndex
+
+CORPUS = Path(__file__).parent.parent / "data" / "devpath-docs"
 
 
 @pytest.mark.live
@@ -30,3 +40,18 @@ def test_real_reply_with_token_counts() -> None:
     assert result.output_tokens > 0
     # Catches a retired model ID being silently routed to a different model.
     assert result.model.startswith(settings.llm_model)
+
+
+@pytest.mark.live
+def test_real_rag_answer_cites_retrieved_chunks(tmp_path: Path) -> None:
+    settings = get_settings()
+    embedder = SentenceTransformerEmbedder(settings.embedding_model)
+    chunks = chunk_documents(load_markdown(CORPUS), settings.chunk_size, settings.chunk_overlap)
+    VectorIndex.build(chunks, embedder).save(tmp_path)
+    index = VectorIndex.load(tmp_path)
+
+    result = answer("How does DevPath score projects?", index, embedder, GeminiLLM(settings), k=5)
+    print(f"\n{result.response.text}\ncited={result.cited} model={result.response.model}")
+    # The docs cover scoring, so the reply must cite, and only sources it was given.
+    assert result.cited
+    assert all(1 <= n <= len(result.sources) for n in result.cited)
