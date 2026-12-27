@@ -22,6 +22,8 @@ dist/
 pip-wheel-metadata/
 
 # Generated output
+# Built by `repopilot index`; rebuild it instead of committing it.
+.repopilot/
 experiments/backend/response.json
 
 # Testing / type checking / linting caches
