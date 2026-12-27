@@ -5,8 +5,8 @@ Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
 | # | Phase | Status |
 |---|---|---|
 | **A** | **Foundation** | |
-| 0 | Project skeleton | AWAITING REVIEW |
-| 1 | RAG by hand | NOT STARTED |
+| 0 | Project skeleton | DONE |
+| 1 | RAG by hand | IN PROGRESS |
 | 2 | Answers that can decline | NOT STARTED |
 | 3 | Same RAG in LangChain | NOT STARTED |
 | 4 | Evaluation | NOT STARTED |
@@ -40,3 +40,4 @@ Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
 | 2026-12-23 | 0 | Remote: github.com/Abhiraj-Agarwal/RepoPilot, push to `main` approved | CI needs the code on GitHub. |
 | 2026-12-23 | 0 | No `temperature` sent to Gemini | gemini-3.8-flash deprecates it and silently ignores custom values (Gemini text-generation docs). |
 | 2026-12-23 | 0 | Live test run once with `LLM_MODEL=gemini-3.6-flash`; default stays `gemini-3.8-flash` | 3.8 Flash returned 504/503 "high demand" on two runs. 3.6 Flash passed: 14 input, 22 output, 302 thinking tokens. |
+| 2026-12-27 | 1 | Workflow for Part A: no separate plan-approval step; build each phase fully, then give a short, simple summary and the key concepts, and pause before the next phase | Owner wants to finish all phases in about a week. Owner-only steps (checking the Phase 4 gold set, labelling judge answers, picking the Phase 6 threshold) still wait for the owner. |
