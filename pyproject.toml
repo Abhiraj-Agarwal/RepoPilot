@@ -43,7 +43,8 @@ packages = ["src/repopilot"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
-extend-exclude = ["experiments"]
+# data/ holds third-party Markdown whose code snippets must stay exactly as written.
+extend-exclude = ["experiments", "data"]
 
 [tool.ruff.lint]
 # E/F: pyflakes and pycodestyle errors, I: import order, B: likely bugs, UP: modern syntax.
