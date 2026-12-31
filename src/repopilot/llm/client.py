@@ -120,7 +120,7 @@ class GeminiLLM:
 
     def complete(self, messages: Sequence[Message]) -> LLMResponse:
         system, contents = to_gemini(messages)
-        # No temperature: gemini-3.8-flash deprecates it and silently ignores custom values.
+        # No temperature: Gemini 3.5 and later deprecate it and silently ignore custom values.
         config = types.GenerateContentConfig(system_instruction=system)
         for attempt in range(1, self._max_attempts + 1):
             try:

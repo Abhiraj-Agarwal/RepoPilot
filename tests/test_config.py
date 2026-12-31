@@ -36,7 +36,7 @@ def test_key_from_env_and_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
     settings = get_settings(_env_file=None)
     assert settings.gemini_api_key.get_secret_value() == "test-key-123"
-    assert settings.llm_model == "gemini-3.8-flash"
+    assert settings.llm_model == "gemini-3.6-flash"
     assert settings.llm_max_attempts == 3
 
 

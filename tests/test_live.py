@@ -16,7 +16,7 @@ from repopilot.rag import answer
 from repopilot.retrieval.embeddings import SentenceTransformerEmbedder
 from repopilot.retrieval.index import VectorIndex
 
-CORPUS = Path(__file__).parent.parent / "data" / "devpath-docs"
+CORPUS = Path(__file__).parent.parent / "data" / "corpus"
 
 
 @pytest.mark.live
@@ -50,8 +50,9 @@ def test_real_rag_answer_cites_retrieved_chunks(tmp_path: Path) -> None:
     VectorIndex.build(chunks, embedder).save(tmp_path)
     index = VectorIndex.load(tmp_path)
 
-    result = answer("How does DevPath score projects?", index, embedder, GeminiLLM(settings), k=5)
+    question = "Why does RepoPilot not send a temperature setting to Gemini?"
+    result = answer(question, index, embedder, GeminiLLM(settings), k=5)
     print(f"\n{result.response.text}\ncited={result.cited} model={result.response.model}")
-    # The docs cover scoring, so the reply must cite, and only sources it was given.
+    # The Phase 0 walkthrough explains this, so the reply must cite, and only sources it was given.
     assert result.cited
     assert all(1 <= n <= len(result.sources) for n in result.cited)

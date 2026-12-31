@@ -37,7 +37,7 @@ class Settings(RetrievalSettings):
     # SecretStr keeps the key out of repr(), logs and tracebacks.
     gemini_api_key: SecretStr
     # An exact model ID, never an alias, so eval reports name the model that really ran.
-    llm_model: str = "gemini-3.8-flash"
+    llm_model: str = "gemini-3.6-flash"
     llm_timeout_seconds: float = Field(default=60.0, gt=0)
     # Total tries including the first, so 1 means "no retries".
     llm_max_attempts: int = Field(default=3, ge=1, le=10)

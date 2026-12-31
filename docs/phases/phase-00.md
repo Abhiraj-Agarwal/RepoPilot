@@ -137,7 +137,7 @@ The result is `LLMResponse(text=..., model='gemini-3.6-flash', input_tokens=14, 
 ## 7. How it breaks
 
 - **The timeout applies to each attempt, not the whole call.** Worst case is about 3 × 60 s plus backoff. The real failed run took 121 s.
-- **The pinned model was overloaded.** On 2026-12-23, `gemini-3.8-flash` returned 504 and then 503 twice in each of two runs. The live test passed only on `gemini-3.6-flash`, run once with `LLM_MODEL` overridden. The default is still `gemini-3.8-flash`.
+- **The pinned model was overloaded.** On 2026-12-23, `gemini-3.8-flash` returned 504 and then 503 twice in each of two runs. The live test passed only on `gemini-3.6-flash`, run once with `LLM_MODEL` overridden. The default stayed `gemini-3.8-flash` until 2026-12-31, when it became `gemini-3.6-flash`.
 - **No spend limit is enforced.** The owner deferred the limit, and nothing in code tracks or caps cost yet; that arrives in Phase 16.
 - **Truncated answers pass silently.** If generation stops at a token limit (`MAX_TOKENS`), `response.text` holds the partial text and we return it without a warning. Only a fully empty response raises an error.
 - **`Retry-After` is ignored.** A 429 may tell us how long to wait. We use our own backoff instead, which could be too short.
@@ -167,7 +167,7 @@ The result is `LLMResponse(text=..., model='gemini-3.6-flash', input_tokens=14, 
 | Tool | Version | Docs |
 |---|---|---|
 | google-genai | 3.12.0 | https://googleapis.github.io/python-genai/ |
-| Gemini API | `gemini-3.8-flash` (pinned); live test passed on `gemini-3.6-flash` | https://ai.google.dev/gemini-api/docs/models, `/deprecations`, `/text-generation`, `/thinking` |
+| Gemini API | `gemini-3.8-flash` (pinned at the time; the default became `gemini-3.6-flash` on 2026-12-31 after 3.8 kept failing); live test passed on `gemini-3.6-flash` | https://ai.google.dev/gemini-api/docs/models, `/deprecations`, `/text-generation`, `/thinking` |
 | pydantic-settings | 2.16.4 | https://docs.pydantic.dev/latest/concepts/pydantic_settings/ |
 | uv | 0.13.7 | https://docs.astral.sh/uv/ |
 | ruff | 0.17.8 | https://docs.astral.sh/ruff/ |

@@ -10,7 +10,7 @@ from repopilot.llm.client import GeminiLLM, Message, http_options, is_transient
 USER = [Message(role="user", content="Say hi")]
 
 
-def gemini_response(text: str | None = "hi", model: str = "gemini-3.8-flash"):
+def gemini_response(text: str | None = "hi", model: str = "gemini-3.6-flash"):
     parts = [types.Part(text=text)] if text is not None else []
     return types.GenerateContentResponse(
         candidates=[
@@ -56,9 +56,9 @@ def make_llm(*outcomes: Any, attempts: int = 3) -> tuple[GeminiLLM, StubClient, 
 def test_returns_text_and_token_counts() -> None:
     llm, stub, _ = make_llm(gemini_response("hi"))
     result = llm.complete(USER)
-    assert (result.text, result.model) == ("hi", "gemini-3.8-flash")
+    assert (result.text, result.model) == ("hi", "gemini-3.6-flash")
     assert (result.input_tokens, result.output_tokens, result.thinking_tokens) == (5, 2, 7)
-    assert stub.calls[0]["model"] == "gemini-3.8-flash"
+    assert stub.calls[0]["model"] == "gemini-3.6-flash"
 
 
 def test_maps_system_and_assistant_roles() -> None:

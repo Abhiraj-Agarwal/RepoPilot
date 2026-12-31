@@ -25,8 +25,8 @@ uv run pytest -m live -s     # live tests: calls the real model, costs a little
 uv run ruff check .          # lint
 uv run ruff format .         # format
 
-uv run repopilot index data/devpath-docs          # build the search index (no API key needed)
-uv run repopilot ask "How are projects scored?"  # cited answer from the docs
+uv run repopilot index data/corpus                # build the search index (no API key needed)
+uv run repopilot ask "Which errors are retried?"  # cited answer from the docs
 ```
 
 `experiments/` holds earlier learning scripts. They are not part of RepoPilot and are

@@ -46,3 +46,6 @@ Statuses: `NOT STARTED`, `IN PROGRESS`, `AWAITING REVIEW`, `DONE`.
 | 2026-12-27 | 1 | PyTorch installed from the CPU-only wheel index | The default Linux wheel adds about 3 GB of CUDA libraries that CI never uses. |
 | 2026-12-27 | 1 | Retrieval settings split from LLM settings (`RetrievalSettings`, `Settings` extends it) | `repopilot index` must work without an API key. |
 | 2026-12-27 | 1 | `gemini-3.8-flash` failed again on the first `ask`; Phase 1 verified on `gemini-3.6-flash` | 3.8 Flash has now failed on every attempt; owner to decide whether 3.6 Flash becomes the default. |
+| 2026-12-31 | 1 | Corpus replaced: RepoPilot's own docs (build plan, README, Phase 0 walkthrough), frozen in `data/corpus/`. The DevPath copy is removed. Supersedes the 2026-12-27 corpus row. | Owner: RepoPilot is a standalone project and must not depend on other projects. A frozen copy keeps scores comparable; refresh it on purpose before the Phase 4 baseline. |
+| 2026-12-31 | 1 | Default model is now `gemini-3.6-flash` | Owner's choice after 3.8 Flash kept failing with 503/504. 3.6 Flash also ignores `temperature`, so we still don't send it. |
+| 2026-12-31 | 9+ | Open: the build plan names DevPath as the target repo in Phases 9, 12, 14, 17 and 19. A target the owner controls is needed instead. | Decide before Phase 9. |

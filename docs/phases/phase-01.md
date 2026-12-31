@@ -8,55 +8,58 @@ to disk. `repopilot ask "..."` finds the chunks closest to the question and asks
 answer from those chunks only, citing them as `[1]`, `[2]`. Before this phase RepoPilot could
 call an LLM but knew nothing about any project; now it answers from a project's own docs.
 
-The corpus is DevPath's 10 Markdown files (`data/devpath-docs/`, MIT licence, commit
-`132f334`): 55 chunks.
+The corpus is RepoPilot's own docs, frozen in `data/corpus/`: the build plan, the README and
+the Phase 0 walkthrough. That is 3 files and 49 chunks, so RepoPilot answers questions about
+itself and needs nothing from outside the project (see `data/README.md`).
 
 ## 2. Follow one input
 
-`uv run repopilot index data/devpath-docs`, then
-`uv run repopilot ask "How does DevPath score and rank projects?"` (real run, `gemini-3.6-flash`).
+`uv run repopilot index data/corpus`, then
+`uv run repopilot ask "Why does RepoPilot not send a temperature setting to Gemini?"`
+(real run, `gemini-3.6-flash`).
 
 **Indexing**
 
 1. `cli.py:main` reads `RetrievalSettings`: model `BAAI/bge-small-en-v1.5`, chunks of 200
    words with 40 overlapping, index in `.repopilot/index`. No API key is needed for this.
-2. `ingest/loader.py:load_markdown` returns 10 `Document`s in sorted order, for example
-   `Document(id="docs/architecture.md", source="docs/architecture.md", text="# Architecture...")`.
+2. `ingest/loader.py:load_markdown` returns 3 `Document`s in sorted order, for example
+   `Document(id="docs/phases/phase-00.md", source="docs/phases/phase-00.md", text="# Phase 0...")`.
 3. `ingest/chunking.py:chunk_document` finds every word's position with `\S+`, then slices
    windows of 200 words starting at word 0, 160, 320... Each window is an exact slice of the
-   original, so line breaks survive. Result: 55 `Chunk`s such as
-   `Chunk(id="docs/architecture.md#2", doc_id=..., position=2, text="...WEIGHT_SKILL = 3...")`.
+   original, so line breaks survive. Result: 49 `Chunk`s (35 from the build plan, 13 from the
+   Phase 0 walkthrough, 1 from the README) such as
+   `Chunk(id="docs/phases/phase-00.md#5", doc_id=..., position=5, text="must pass settings around...")`.
 4. `retrieval/embeddings.py:SentenceTransformerEmbedder.embed_documents` gives a
-   `(55, 384)` float32 array. `l2_normalize` makes every row length 1.
+   `(49, 384)` float32 array. `l2_normalize` makes every row length 1.
 5. `retrieval/index.py:VectorIndex.build` adds the rows to `faiss.IndexFlatIP(384)`. Row *i*
    of FAISS is `chunks[i]`.
-6. `VectorIndex.save` writes `index.faiss` (84 KB of raw vectors) and `chunks.json` (the
+6. `VectorIndex.save` writes `index.faiss` (75 KB of raw vectors) and `chunks.json` (the
    chunk texts, the model name, and the SHA-256 of `index.faiss`).
 
 **Asking**
 
 1. `VectorIndex.load` checks the hash in `chunks.json` matches `index.faiss`, then that the
-   vector count (55) equals the chunk count (55).
+   vector count (49) equals the chunk count (49).
 2. `rag.py:answer` calls `index.search`: the question becomes one 384-number vector, is
    normalised, and FAISS returns the 5 rows with the highest inner product:
 
    | score | chunk |
    |---|---|
-   | 0.831 | docs/project_overview.md#0 |
-   | 0.820 | docs/project_overview.md#1 |
-   | 0.765 | docs/project_overview.md#2 |
-   | 0.749 | docs/architecture.md#2 |
-   | 0.746 | docs/architecture.md#0 |
+   | 0.794 | docs/phases/phase-00.md#5 |
+   | 0.777 | docs/phases/phase-00.md#11 |
+   | 0.776 | docs/phases/phase-00.md#0 |
+   | 0.768 | docs/phases/phase-00.md#3 |
+   | 0.761 | docs/phases/phase-00.md#1 |
 
 3. `prompts/answer.py:build_user_message` wraps each chunk as
-   `<source id="1" file="docs/project_overview.md">...</source>` and adds the question.
+   `<source id="1" file="docs/phases/phase-00.md">...</source>` and adds the question.
    The system prompt (`answer-v1`) says: only use the sources, cite `[n]`, and reply
    "The docs do not cover this." if they don't.
-4. `llm/client.py:GeminiLLM.complete` (Phase 0) sends it: 1845 input, 245 output and 967
+4. `llm/client.py:GeminiLLM.complete` (Phase 0) sends it: 2477 input, 53 output and 255
    thinking tokens.
-5. `rag.py:parse_citations` finds `[2]`, `[1, 2, 4]`, `[4]` in the reply, so `cited=[2, 1, 4]`.
-6. The CLI prints the answer ("3 points per matching skill (`WEIGHT_SKILL = 3`) [4]...") and
-   maps each cited number back to its chunk ID and score.
+5. `rag.py:parse_citations` finds `[1], [2]` in the reply, so `cited=[1, 2]`.
+6. The CLI prints the answer ("Gemini 3.8 Flash and later models deprecate `temperature` and
+   silently ignore it [1], [2]") and maps each cited number back to its chunk ID and score.
 
 ## 3. Reading order
 
@@ -94,23 +97,29 @@ FAISS stores **only numbers**. It has no idea what text a row came from, which i
 
 1. **Inner product equals cosine only for unit vectors.** `a·b = |a||b|cos θ`. Without
    normalising, a long vector scores high for being long. `bge-small` already outputs unit
-   vectors (we checked: norms 0.99999 to 1.0), so for this model skipping `l2_normalize`
+   vectors (we checked all 49: norms 0.9999999 to 1.0), so for this model skipping `l2_normalize`
    changes nothing. Another model might not normalise, so the step stays.
 2. **Search always returns something.** "What is the capital of France?" still gets a top
-   match with score 0.427, and "How do I bake sourdough bread?" gets 0.527. On-topic
-   questions score 0.75 to 0.83. Similarity is never zero, so you cannot tell "relevant" from
+   match with score 0.427, and "How do I bake sourdough bread?" gets 0.526. On-topic
+   questions score about 0.74 to 0.83. Similarity is never zero, so you cannot tell "relevant" from
    "nearest of the irrelevant" without a threshold. Phases 4 and 6 measure that.
 3. **The two files must stay together.** FAISS answers "row 17". If `chunks.json` came from
    another build, row 17 is a different chunk, and you get a confident answer citing the wrong
    text. Hence the hash and count checks, and the temp-file-then-rename writes.
-4. **FAISS pads with `-1`.** Asking for `k=50` from 55 chunks is fine, but from 3 chunks FAISS
+4. **FAISS pads with `-1`.** Asking for `k=5` from 49 chunks is fine, but from 3 chunks FAISS
    returns 3 real rows and 47 rows of `-1`. In Python, `chunks[-1]` silently gives the *last*
    chunk, so forgetting the filter returns duplicates, not an error.
 
 ## 7. How it breaks
 
-- `gemini-3.8-flash` (the default) failed all three attempts on the first `ask`; the same
-  question passed on `gemini-3.6-flash` in 38 s.
+- `gemini-3.8-flash` failed all three attempts on the first `ask`, so the default is now
+  `gemini-3.6-flash`. The real runs above took about 36 s each, mostly model loading and the
+  LLM call.
+- A question the docs only half answer gets declined. "Which LLM errors does RepoPilot
+  retry, and which does it not?" retrieved chunks showing 503 and 504 being retried, but none
+  of the top 5 listed the errors that are not retried, so the reply was "The docs do not
+  cover this." There is no partial answer yet (Phase 2), and retrieval missed the right chunk
+  (Phases 4 and 5 measure and improve that).
 - Off-topic questions still get 5 chunks, and only the prompt asks the model to decline.
   There is no structured "I don't know" yet (Phase 2).
 - Citations are parsed with a regex and not validated: a reply citing `[9]` is shown as
@@ -151,14 +160,14 @@ the metadata and compare counts on load, so a mismatched pair fails loudly inste
 
 When exact search gets too slow, roughly past a million vectors or under tight latency limits.
 Then an approximate index (IVF, HNSW) checks only part of the data, trading a little recall for
-much more speed. At 55 chunks exact search takes microseconds, so approximation would only add
+much more speed. At 49 chunks exact search takes microseconds, so approximation would only add
 tuning and possible misses.
 </details>
 
-<details><summary>5. The model answered "3 points per matching skill [4]". How do you know it's true?</summary>
+<details><summary>5. The model answered "Gemini 3.8 Flash and later ignore temperature [1]". How do you know it's true?</summary>
 
-Right now, only by reading chunk 4 yourself: we check that `[4]` is a number we sent, but not
-that chunk 4 says that. Here it does (`WEIGHT_SKILL = 3` in `docs/architecture.md#2`). Phase 2
+Right now, only by reading chunk 1 yourself: we check that `[1]` is a number we sent, but not
+that chunk 1 says that. Here it does (`docs/phases/phase-00.md#5`). Phase 2
 validates citations against the retrieved IDs, and Phase 4 measures faithfulness (whether
 claims are supported by the cited text) across a whole question set.
 </details>
